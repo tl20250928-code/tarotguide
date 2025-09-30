@@ -37,6 +37,7 @@ export default function RootLayout({
               </div>
               <nav className="flex items-center gap-4">
                 <a href="/terms-and-conditions" className="hover:underline">Terms & Conditions</a>
+                <a href="/privacy-policy" className="hover:underline">Privacy Policy</a>
               </nav>
             </div>
           </footer>

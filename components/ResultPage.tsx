@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { getCardImageSrc } from "@/lib/cards/images";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type SelectedCard = { name: string; index: number; imageUrl?: string };
@@ -260,20 +262,30 @@ export default function ResultPage({ userQuestion, selectedCards }: ResultPagePr
           Question: <span className="text-white">{userQuestion || ""}</span>
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          {orderedCards.map((c, idx) => (
-            <div
-              key={`${c.name}-${idx}`}
-              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur"
-            >
-              <div className="flex h-16 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-slate-100/90 to-white/70 text-slate-800 shadow">
-                <span className="text-xs font-medium text-slate-600">{c.index + 1}</span>
+          {orderedCards.map((c, idx) => {
+            const src = getCardImageSrc(c.name);
+            return (
+              <div
+                key={`${c.name}-${idx}`}
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-3 backdrop-blur"
+              >
+                <div className="relative h-20 w-12 overflow-hidden rounded-md">
+                  {src ? (
+                    <Image src={src} alt={c.name} fill sizes="48px" className="object-cover" />
+                  ) : (
+                    <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(245,245,255,0.85))]" />
+                  )}
+                  <div className="pointer-events-none absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-md bg-black/60 text-[10px] text-white">
+                    {c.index + 1}
+                  </div>
+                </div>
+                <div className="text-sm">
+                  <div className="font-medium">{c.name}</div>
+                  <div className="text-white/60">Order: {c.index + 1}</div>
+                </div>
               </div>
-              <div className="text-sm">
-                <div className="font-medium">{c.name}</div>
-                <div className="text-white/60">Order: {c.index + 1}</div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </header>
 
@@ -337,6 +349,7 @@ export default function ResultPage({ userQuestion, selectedCards }: ResultPagePr
                 <div>
                   <div className="text-sm font-semibold text-white">Unlock Full Report</div>
                   <div className="text-xs text-white/70">Includes full reading, energy analysis, guidance, and an actionable checklist</div>
+                  <div className="mt-1 text-[11px] text-white/50">For entertainment and self‑reflection only.</div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-[var(--mystic-gold)]">${PRICE_USD}</div>

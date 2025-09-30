@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { getCardImageSrc } from "@/lib/cards/images";
 import { motion } from "framer-motion";
 import type { TargetAndTransition, Transition } from "framer-motion";
 
@@ -191,6 +193,7 @@ export default function TarotDraw({ userQuestion, onStartInterpret }: TarotDrawP
           const isSelected = selectedIds.includes(card.id);
           const selectedOrder = isSelected ? selectedIds.indexOf(card.id) : -1;
           const layout = uLayout[i];
+          const imgSrc = getCardImageSrc(card.name);
 
           const baseClass =
             "absolute -left-1/2 -top-1/2 h-40 w-24 rounded-xl border border-white/15 bg-gradient-to-br from-[#20143f] to-[#2b1a5f] text-center shadow-lg shadow-black/30 backdrop-blur will-change-transform transition-colors";
@@ -271,13 +274,30 @@ export default function TarotDraw({ userQuestion, onStartInterpret }: TarotDrawP
                   </div>
 
                   {/* Front */}
-                  <div className="absolute inset-0 rounded-[inherit] bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(245,245,255,0.85))] text-slate-800 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                    <div className="flex h-full w-full flex-col items-center justify-center rounded-[inherit]">
-                      <div className="text-[10px] uppercase tracking-[0.2em] text-yellow-700/70">Major Arcana</div>
-                      <div className="mt-1 text-base font-semibold">{card.name}</div>
+                  <div className="absolute inset-0 rounded-[inherit] [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                    <div className="absolute inset-[6px] rounded-[14px] overflow-hidden">
+                      {imgSrc ? (
+                        <Image src={imgSrc} alt={card.name} fill sizes="(max-width: 1024px) 96px, 120px" className="object-cover" />
+                      ) : (
+                        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(245,245,255,0.85))] text-slate-800">
+                          <div className="flex h-full w-full flex-col items-center justify-center">
+                            <div className="text-[10px] uppercase tracking-[0.2em] text-yellow-700/70">Major Arcana</div>
+                            <div className="mt-1 text-base font-semibold">{card.name}</div>
+                          </div>
+                        </div>
+                      )}
                     </div>
+                    <div className="absolute inset-[6px] rounded-[14px] border border-yellow-200/30 pointer-events-none" />
                   </div>
                 </motion.div>
+              </div>
+              {/* Caption */}
+              <div
+                aria-hidden
+                className={`pointer-events-none absolute left-1/2 top-full -translate-x-1/2 mt-2 w-full text-center text-[12px] sm:text-[13px] md:text-[14px] leading-tight text-white/95 transition-opacity ${isSelected ? "opacity-100" : "opacity-0"}`}
+                style={{ textShadow: "0 1px 2px rgba(0,0,0,0.65)" }}
+              >
+                {card.name}
               </div>
             </motion.button>
           );
